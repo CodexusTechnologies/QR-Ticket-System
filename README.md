@@ -2,7 +2,7 @@
 
 # 🎫 QR Ticket System
 
-### Printed tickets that can't be faked, are worthless if stolen, and work at the gate with no internet.
+### Beautiful printed tickets that can't be faked, are worthless if stolen, and work at the gate with no internet.
 
 [![CI](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml/badge.svg)](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-core%20engine%20built-blue)](docs/ROADMAP.md)
@@ -36,6 +36,27 @@ Big platforms such as Ticketmaster's SafeTix fight copying with barcodes that **
 6. **One-click freeze.** If a shop loses a box, block the whole range at every gate in seconds.
 7. **Public check.** A second-hand buyer can check a ticket ID before paying: *valid*, *not sold yet*, *frozen* or *cancelled*.
 8. **Layered paper security.** Microtext, foil and UV ink make a fake obvious at a glance; the signature makes it certain.
+9. **Your own design.** A visual Ticket Designer: fonts, colours, images, any size, any details, with print-ready output and an automatic print check.
+
+## 🎨 Ticket Designer
+
+Design tickets that look like *your* event, not a generic template.
+
+- **Templates:** Classic Gold, Neon Night, Festival Sun, Minimal Mono, or blank
+- **Any size:** standard 5.5 × 2 in, large, DL, A6, card, or custom, with bleed and safe zones
+- **Full styling:** 10 fonts or upload your own; colours, gradients, background images, logos, shapes
+- **Any detail:** event, artist, venue, date, price, seat, terms, plus your own extra fields
+- **Security artwork:** microtext, banknote-style patterns (unique per ticket), foil and hologram areas
+- **Print check:** warns before printing if the QR is too small, low-contrast or covered, or if text may be cut or images are blurry
+- **Print-ready:** sheets with crop marks (A4, A3, SRA3, Letter) or one-per-page for thermal ticket printers
+
+Open [`apps/designer/dist/ticket-designer.html`](apps/designer/dist/ticket-designer.html) in any browser (it works offline), then print real signed tickets from your design:
+
+```bash
+npm run print -- --design my-event.ticket-design.json --count 500
+```
+
+Full guide: [docs/TICKET_DESIGNER.md](docs/TICKET_DESIGNER.md)
 
 ## How it works
 
@@ -59,9 +80,10 @@ Requires **Node.js 22.18 or newer**.
 git clone https://github.com/CodexusTechnologies/QR-Ticket-System.git
 cd QR-Ticket-System
 npm install
-npm test               # 19 tests: signatures, tampering, gates, offline sync
+npm test               # 30 tests: signatures, tampering, gates, offline sync, designs, printing
 npm run demo           # a full gate night: fakes, copies, stolen stock, Wi-Fi loss
-npm run print:sample   # out/sample-tickets.html: printable A4 sheet with real QR codes
+npm run print          # out/tickets.html: print-ready sheet of signed tickets (Neon Night template)
+npm run build:designer # apps/designer/dist/ticket-designer.html
 ```
 
 Sample demo output:
@@ -94,20 +116,21 @@ The ID `01KB-A-000001-X` means event `01KB`, tier `A`, serial `000001`, check ch
 
 ```
 QR-Ticket-System/
-├── packages/ticket-core/     ✅ Built: the engine (signing, inventory, gate validator, sync)
-│   ├── src/
-│   └── test/                 ✅ 19 automated tests
+├── packages/ticket-core/     ✅ Security engine (signing, inventory, gate validator, sync), 19 tests
+├── packages/ticket-design/   ✅ Design engine (format, renderer, print check, print sheets), 11 tests
+├── apps/designer/            ✅ Visual Ticket Designer (dist/ = ready-to-open single file)
 ├── examples/demo.ts          ✅ End-to-end gate-night walkthrough
-├── tools/print-sheet.ts      ✅ Print-ready ticket sheet generator
+├── tools/print-tickets.ts    ✅ Prints signed tickets from any design
 └── docs/
     ├── VISION.md             Why this design, with the research behind it
     ├── ARCHITECTURE.md       Components, data flow, keys, sync
     ├── TICKET_FORMAT.md      Exact QR and ID formats
+    ├── TICKET_DESIGNER.md    How to design and print your own tickets
     ├── GATE_OPERATIONS.md    Gate-day runbook for staff and supervisors
     └── ROADMAP.md            What's built and what's next
 ```
 
-`ticket-core` contains all the security rules. The API, shop portal, admin dashboard and scanner app (see the [roadmap](docs/ROADMAP.md)) are thin layers on top of it.
+`ticket-core` contains all the security rules and `ticket-design` all the design and printing rules. The API, shop portal, admin dashboard and scanner app (see the [roadmap](docs/ROADMAP.md)) are thin layers on top of it.
 
 ## Supports every kind of event
 

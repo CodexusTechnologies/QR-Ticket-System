@@ -33,7 +33,9 @@ All business and security rules live in **`packages/ticket-core`**. Every other 
 |---|---|---|
 | `packages/ticket-core` | ✅ Built and tested | Ticket IDs, Ed25519 tokens, keys, inventory rules, manifests, gate validator, log sync |
 | `examples/demo.ts` | ✅ Built | Runs a complete event through the core |
-| `tools/print-sheet.ts` | ✅ Built | Print-ready ticket sheets with real QR codes |
+| `packages/ticket-design` | ✅ Built and tested | Design format, SVG renderer, print check, print sheets with crop marks |
+| `apps/designer` | ✅ Built | Visual Ticket Designer (single offline HTML file) |
+| `tools/print-tickets.ts` | ✅ Built | Signed tickets from any design, print-ready |
 | Ticket API | Planned | HTTP service and database around `EventInventory` |
 | Admin dashboard | Planned | Events, tiers, batches, shops, live entry stats, conflict alerts |
 | Shop portal | Planned | Shop staff scan a ticket at the counter to sell and activate it |

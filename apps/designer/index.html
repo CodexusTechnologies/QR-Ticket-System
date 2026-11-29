@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Designer · QR Ticket System</title>
+<style>
+:root {
+  --bg: #f4f4f6; --panel: #ffffff; --line: #e4e4e9; --text: #18181b; --muted: #6b6b76;
+  --accent: #5b3df5; --accent-soft: #efeafe; --danger: #d92d4a; --warn: #b7791f; --ok: #15803d;
+  --radius: 8px; font-size: 13px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg);
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; white-space: nowrap; }
+button:hover { border-color: #c9c9d2; background: #fafafb; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button.icon { padding: 5px 8px; min-width: 30px; }
+button:disabled { opacity: .4; cursor: default; }
+button.danger { color: var(--danger); }
+input[type=text], input[type=number], select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: #fff; min-width: 0; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+textarea { resize: vertical; min-height: 52px; }
+input[type=color] { width: 30px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; flex: none; }
+label { display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 3px; }
+
+header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font-weight: 700; display: flex; align-items: center; gap: 6px; margin-right: 6px; }
+.brand span { background: linear-gradient(135deg, #5b3df5, #ff2bd6); color: #fff; border-radius: 6px; padding: 2px 6px; font-size: 12px; }
+#design-name { width: 200px; font-weight: 600; border-color: transparent; }
+#design-name:hover { border-color: var(--line); }
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.spacer { flex: 1; }
+#zoom-label { width: 46px; text-align: center; color: var(--muted); }
+.toggle { display: flex; align-items: center; gap: 5px; color: var(--muted); margin: 0; font-size: 13px; }
+
+main { display: grid; grid-template-columns: 290px 1fr 320px; min-height: 0; }
+aside { background: var(--panel); overflow-y: auto; border-right: 1px solid var(--line); }
+aside.right { border-right: 0; border-left: 1px solid var(--line); }
+details.panel { border-bottom: 1px solid var(--line); }
+details.panel > summary { list-style: none; cursor: pointer; padding: 11px 14px; font-weight: 650; display: flex; align-items: center; gap: 6px; user-select: none; }
+details.panel > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+details.panel[open] > summary::before { transform: rotate(90deg); }
+details.panel > summary .badge { margin-left: auto; }
+.body { padding: 0 14px 14px; display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.color { display: flex; gap: 6px; align-items: center; }
+.check { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 13px; margin: 0; }
+.hint { color: var(--muted); font-size: 11.5px; line-height: 1.45; margin: 0; }
+.hint b.red { color: #ff2d55; } .hint b.blue { color: #0a84ff; }
+
+.add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.add-grid button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; font-size: 11px; }
+.add-grid button b { font-size: 17px; line-height: 1; }
+
+#canvas-wrap { position: relative; overflow: auto; display: grid; place-items: center; padding: 40px;
+  background-image: radial-gradient(#d6d6dd 1px, transparent 1px); background-size: 16px 16px; }
+#stage { position: relative; box-shadow: 0 12px 40px rgba(20, 10, 60, .18), 0 2px 6px rgba(0,0,0,.08); line-height: 0; }
+#stage svg { display: block; user-select: none; }
+#stage [data-element-id] { cursor: move; }
+#selection { position: absolute; border: 1.5px solid var(--accent); pointer-events: none; display: none; box-shadow: 0 0 0 1px #fff; }
+#selection .handle { position: absolute; width: 12px; height: 12px; right: -7px; bottom: -7px; background: #fff; border: 2px solid var(--accent); border-radius: 3px; pointer-events: auto; cursor: nwse-resize; }
+#selection .tag { position: absolute; top: -22px; left: -1px; background: var(--accent); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px 4px 4px 0; white-space: nowrap; line-height: 1.4; }
+.legend { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 14px; color: var(--muted); font-size: 11.5px; background: rgba(255,255,255,.85); padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+
+.layers { display: grid; gap: 2px; }
+.layer { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.layer:hover { background: #f5f5f7; }
+.layer.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.layer .ico { width: 18px; text-align: center; color: var(--muted); }
+.layer .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer button { border: 0; background: none; padding: 0 3px; color: var(--muted); }
+.layer.hidden .nm { opacity: .45; text-decoration: line-through; }
+
+.issues { display: grid; gap: 6px; }
+.issue { padding: 7px 9px; border-radius: 6px; font-size: 12px; line-height: 1.4; cursor: pointer; }
+.issue.error { background: #fdecef; color: #8f1730; }
+.issue.warning { background: #fdf6e7; color: #7a4d06; }
+.issue.ok { background: #eaf7ee; color: var(--ok); cursor: default; }
+.badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; font-weight: 600; }
+.badge.error { background: #fdecef; color: var(--danger); }
+.badge.warning { background: #fdf6e7; color: var(--warn); }
+.badge.ok { background: #eaf7ee; color: var(--ok); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { font-size: 11px; padding: 2px 7px; border-radius: 12px; background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+.modal { position: fixed; inset: 0; background: rgba(20, 16, 40, .45); display: none; place-items: center; z-index: 10; padding: 20px; }
+.modal.open { display: grid; }
+.dialog { background: #fff; border-radius: 14px; width: min(1000px, 100%); max-height: calc(100vh - 40px); overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+.dialog > h2 { margin: 0; padding: 16px 20px; font-size: 17px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+.dialog > h2 button { margin-left: auto; }
+.dialog .content { padding: 18px 20px; }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tpl { border: 2px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; background: #fafafb; text-align: left; display: grid; gap: 8px; white-space: normal; }
+.tpl:hover { border-color: var(--accent); }
+.tpl svg { width: 100%; height: auto; display: block; border-radius: 4px; }
+.print-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+#print-preview { background: #e5e5ea; border-radius: 8px; padding: 14px; overflow: auto; max-height: 60vh; }
+#print-preview iframe { border: 0; width: 100%; height: 56vh; background: transparent; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 9px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; }
+@media (max-width: 1100px) { main { grid-template-columns: 250px 1fr 280px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>QR</span> Ticket Designer</div>
+  <input id="design-name" type="text" aria-label="Design name">
+  <div class="sep"></div>
+  <button class="icon" id="undo" title="Undo (Ctrl+Z)">↶</button>
+  <button class="icon" id="redo" title="Redo (Ctrl+Y)">↷</button>
+  <div class="sep"></div>
+  <button class="icon" id="zoom-out" title="Zoom out">−</button>
+  <span id="zoom-label">100%</span>
+  <button class="icon" id="zoom-in" title="Zoom in">+</button>
+  <button id="zoom-fit">Fit</button>
+  <label class="toggle"><input type="checkbox" id="guides" checked> Guides</label>
+  <div class="spacer"></div>
+  <button id="open-templates">Templates</button>
+  <button id="open-file">Open…</button>
+  <button id="save-file">Save design</button>
+  <button id="export-svg">Export image</button>
+  <button class="primary" id="open-print">Print-ready file…</button>
+  <input type="file" id="file-design" accept=".json,application/json" hidden>
+  <input type="file" id="file-image" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+  <input type="file" id="file-bg" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+  <input type="file" id="file-font" accept=".ttf,.otf,.woff,.woff2" hidden>
+</header>
+
+<main>
+  <aside class="left">
+    <details class="panel" open>
+      <summary>Ticket size</summary>
+      <div class="body">
+        <div><label>Size</label><select id="size-preset"></select></div>
+        <div class="row"><div><label>Width (mm)</label><input type="number" id="size-w" step="0.1" min="30"></div>
+          <div><label>Height (mm)</label><input type="number" id="size-h" step="0.1" min="20"></div></div>
+        <div class="row"><div><label>Bleed (mm)</label><input type="number" id="size-bleed" step="0.5" min="0"></div>
+          <div><label>Safe zone (mm)</label><input type="number" id="size-safe" step="0.5" min="0"></div></div>
+        <button id="size-rotate">⟲ Swap portrait / landscape</button>
+        <p class="hint" id="size-note"></p>
+        <p class="hint"><b class="red">Red dashes</b> = cut line. <b class="blue">Blue dashes</b> = safe zone: keep text and the QR code inside it. Backgrounds should extend into the bleed.</p>
+      </div>
+    </details>
+    <details class="panel" open>
+      <summary>Background</summary>
+      <div class="body">
+        <div><label>Colour</label><div class="color"><input type="color" id="bg-color"><input type="text" id="bg-color-hex"></div></div>
+        <label class="check"><input type="checkbox" id="bg-grad-on"> Gradient</label>
+        <div class="row3" id="bg-grad">
+          <div><label>From</label><input type="color" id="bg-grad-from"></div>
+          <div><label>To</label><input type="color" id="bg-grad-to"></div>
+          <div><label>Angle°</label><input type="number" id="bg-grad-angle" step="5"></div>
+        </div>
+        <div><label>Background image</label><div class="row"><button id="bg-img-upload">Upload…</button><button id="bg-img-remove" class="danger">Remove</button></div></div>
+        <div class="row"><div><label>Image fit</label><select id="bg-img-fit"><option value="cover">Fill (crop)</option><option value="contain">Fit inside</option><option value="fill">Stretch</option></select></div>
+          <div><label>Image opacity</label><input type="number" id="bg-img-opacity" min="0" max="1" step="0.05"></div></div>
+        <div class="row"><div><label>Pattern</label><select id="bg-pattern"><option value="none">None</option><option value="guilloche">Guilloche (banknote)</option><option value="waves">Waves</option><option value="diagonal">Diagonal lines</option><option value="dots">Dots</option></select></div>
+          <div><label>Strength</label><input type="number" id="bg-pattern-opacity" min="0" max="1" step="0.02"></div></div>
+        <div><label>Pattern colour</label><div class="color"><input type="color" id="bg-pattern-color"></div></div>
+      </div>
+    </details>
+    <details class="panel" open>
+      <summary>Event details</summary>
+      <div class="body" id="details-form"></div>
+    </details>
+    <details class="panel">
+      <summary>Fonts</summary>
+      <div class="body">
+        <p class="hint">Upload your brand font (.ttf, .otf, .woff, .woff2). It is saved inside the design, so every printer uses exactly the same font.</p>
+        <button id="font-upload">Upload font…</button>
+        <div id="font-list" class="hint"></div>
+      </div>
+    </details>
+  </aside>
+
+  <section id="canvas-wrap">
+    <div id="stage"><div id="svg-host"></div><div id="selection"><div class="tag"></div><div class="handle"></div></div></div>
+    <div class="legend"><span>Drag to move · corner to resize · arrows nudge (Shift = 5 mm) · Del removes · Ctrl+D duplicates</span></div>
+  </section>
+
+  <aside class="right">
+    <details class="panel" open>
+      <summary>Add to ticket</summary>
+      <div class="body">
+        <div class="add-grid" id="add-grid"></div>
+      </div>
+    </details>
+    <details class="panel" open id="inspector-panel">
+      <summary>Selected item</summary>
+      <div class="body" id="inspector"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Layers <span class="badge" id="layer-count"></span></summary>
+      <div class="body"><div class="layers" id="layers"></div><p class="hint">Top of the list is in front.</p></div>
+    </details>
+    <details class="panel" open>
+      <summary>Print check <span class="badge" id="check-badge"></span></summary>
+      <div class="body"><div class="issues" id="issues"></div></div>
+    </details>
+  </aside>
+</main>
+
+<div class="modal" id="tpl-modal"><div class="dialog">
+  <h2>Start from a template <button id="tpl-close">Close</button></h2>
+  <div class="content"><p class="hint" style="margin-bottom:14px">Your event details and ticket size stay the same. Everything else is replaced; you can undo.</p><div class="tpl-grid" id="tpl-grid"></div></div>
+</div></div>
+
+<div class="modal" id="print-modal"><div class="dialog">
+  <h2>Print-ready file <button id="print-close">Close</button></h2>
+  <div class="content print-grid">
+    <div class="body" style="padding:0">
+      <div><label>Layout</label><select id="pr-mode">
+        <option value="sheet">Several per sheet, with crop marks (print shop / office printer)</option>
+        <option value="single">One ticket per page, exact size (thermal ticket printer)</option></select></div>
+      <div id="pr-sheet-opts" class="body" style="padding:0">
+        <div><label>Paper</label><select id="pr-paper"></select></div>
+        <label class="check"><input type="checkbox" id="pr-crop" checked> Crop marks</label>
+      </div>
+      <label class="check" id="pr-bleed-wrap"><input type="checkbox" id="pr-bleed"> Include bleed</label>
+      <div><label>Sample tickets</label><input type="number" id="pr-count" min="1" max="100" value="8"></div>
+      <p class="hint" id="pr-summary"></p>
+      <button class="primary" id="pr-print">Print / Save as PDF</button>
+      <button id="pr-download">Download print file (.html)</button>
+      <p class="hint">In the print dialog choose <b>Scale 100%</b>, <b>Margins: None</b> and turn on <b>Background graphics</b>.</p>
+      <p class="hint">This proof uses <b>sample QR codes</b>. Real, signed tickets are produced with:<br><code>npm run print -- --design my-design.json</code></p>
+    </div>
+    <div id="print-preview"><iframe id="pr-frame" title="Print preview"></iframe></div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<!--APP-->
+</body>
+</html>

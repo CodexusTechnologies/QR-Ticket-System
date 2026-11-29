@@ -2,7 +2,7 @@
   "name": "qr-ticket-system",
   "version": "0.1.0",
   "private": true,
-  "description": "Printed event tickets with signed, sale-activated QR codes and offline-safe gate validation.",
+  "description": "Printed event tickets with signed, sale-activated QR codes, a visual ticket designer and offline-safe gate validation.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -12,11 +12,13 @@
     "test": "node --test \"packages/*/test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "demo": "node examples/demo.ts",
-    "print:sample": "node tools/print-sheet.ts"
+    "print": "node tools/print-tickets.ts",
+    "build:designer": "node tools/build-designer.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   },
   "dependencies": {

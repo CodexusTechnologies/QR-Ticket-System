@@ -13,8 +13,29 @@
 - [x] Offline gate validator: door times, gate rules, re-entry, plain-language staff messages
 - [x] Hash-chained scan logs with tamper detection
 - [x] Order-independent log merge with duplicate-entry conflict reports
-- [x] Print-ready ticket sheet generator
 - [x] 19 automated tests and CI
+
+## ✅ Phase 1b: Ticket Designer (done)
+
+- [x] Design file format (`qt-design/1`) with text, images, shapes, lines, QR, microtext, guilloche and foil
+- [x] Size presets and custom sizes, bleed and safe zone, layout rescaling
+- [x] Fonts: 10 built-in plus uploaded brand fonts embedded in the design
+- [x] Backgrounds: colour, gradient, image, security patterns
+- [x] Event details and custom fields with `{{placeholders}}`
+- [x] Four templates
+- [x] Automatic print check (QR size, contrast and placement, safe zone, text size, image DPI)
+- [x] Print-ready sheets with crop marks, plus one-per-page thermal output
+- [x] Visual designer app: drag, resize, layers, undo/redo, templates, export
+- [x] `npm run print` produces signed tickets from any design
+- [x] 11 design tests
+
+## Designer: next
+
+- [ ] Several designs per event (one per tier)
+- [ ] Direct PDF export with CMYK and spot-colour (foil) layers for print shops
+- [ ] Back-side design (terms, sponsor ads, map)
+- [ ] Google Fonts picker
+- [ ] Snap guides and alignment tools
 
 ## Phase 2: Ticket API and database
 

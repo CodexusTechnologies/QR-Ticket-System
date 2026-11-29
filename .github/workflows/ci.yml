@@ -18,3 +18,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run demo
+      - run: npm run build:designer
+      - run: npm run print -- --count 4 --key /tmp/ci-key.pem
