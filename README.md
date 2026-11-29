@@ -5,8 +5,12 @@
 ### Beautiful printed tickets that can't be faked, are worthless if stolen, and work at the gate with no internet.
 
 [![CI](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml/badge.svg)](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml)
-[![Status](https://img.shields.io/badge/status-core%20engine%20built-blue)](docs/ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-engine%20%2B%20designer%20built-blue)](docs/ROADMAP.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+<img src="docs/images/ticket-templates.png" alt="Four ticket designs made with the Ticket Designer: Classic Gold, Neon Night, Festival Sun and Minimal Mono, each with a signed QR code" width="900">
+
+<sub>Real tickets from the four built-in templates. Every QR code is digitally signed.</sub>
 
 </div>
 
@@ -41,6 +45,8 @@ Big platforms such as Ticketmaster's SafeTix fight copying with barcodes that **
 ## 🎨 Ticket Designer
 
 Design tickets that look like *your* event, not a generic template.
+
+<img src="docs/images/ticket-designer.png" alt="The Ticket Designer: ticket size and background on the left, live ticket preview in the middle, text styling and print check on the right" width="900">
 
 - **Templates:** Classic Gold, Neon Night, Festival Sun, Minimal Mono, or blank
 - **Any size:** standard 5.5 × 2 in, large, DL, A6, card, or custom, with bleed and safe zones
