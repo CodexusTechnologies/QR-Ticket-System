@@ -2,200 +2,138 @@
 
 # 🎫 QR Ticket System
 
-### Physical Concert Tickets with Secure QR Validation
+### Printed tickets that can't be faked, are worthless if stolen, and work at the gate with no internet.
 
-**Printed tickets people love to hold. Digital security organizers can trust.**
-
-[![Status](https://img.shields.io/badge/status-pilot%20phase-orange)](#-roadmap)
-[![License](https://img.shields.io/badge/license-proprietary-blue)](LICENSE)
-[![Maintained by Codexus](https://img.shields.io/badge/maintained%20by-Codexus%20Technologies-black)](https://github.com/codexus-technologies)
+[![CI](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml/badge.svg)](https://github.com/CodexusTechnologies/QR-Ticket-System/actions/workflows/ci.yml)
+[![Status](https://img.shields.io/badge/status-core%20engine%20built-blue)](docs/ROADMAP.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 </div>
 
 ---
 
-## 📖 Overview
+## The idea in one minute
 
-**QR Ticket System** is an end-to-end platform for producing, distributing and validating **physical concert tickets** that carry a **cryptographically signed QR code**.
+Many people still want a **real paper ticket**. They buy it at a shop, hold it, give it as a gift and keep it afterwards. Paper tickets have three old problems:
 
-Many concert-goers still prefer a printed pass. This system keeps that experience while adding the reliability of a digital platform: every paper ticket is unique, traceable to the authorized shop that sold it, and can be used **exactly once** at the gate. No buyer is forced to install an app.
+| Problem | How this system solves it |
+|---|---|
+| **Fakes.** Anyone with a printer can copy a design. | Every QR code carries a **digital signature** (Ed25519). Without the organizer's private key, a valid code cannot be created or altered. |
+| **Stolen stock.** A box of unsold tickets disappears from a shop. | Tickets are **dead until sold**. The shop scans each ticket at the counter to **activate** it. Unsold or frozen tickets are refused at the gate. |
+| **Photocopies.** One real ticket is copied and sold many times. | Every ticket enters **exactly once**. The gate shows staff **when and where** the original entered. Gates that went offline sync and **report every duplicate**. |
 
-It covers the full ticket lifecycle:
+The buyer needs no app, no account and no phone. They hold a ticket.
 
-```
- Generate ──► Print ──► Allocate to shop ──► Sell ──► Scan at gate ──► Audit
-```
+## What makes it different
 
-## ✨ Key Features
+Big platforms such as Ticketmaster's SafeTix fight copying with barcodes that **refresh every few seconds on a phone screen**. That cannot work on paper. This system is built **for paper first**, and it borrows ideas from the railway industry, which has secured printed tickets for decades. See [docs/VISION.md](docs/VISION.md) for the research.
 
-### 🎟️ Ticket Generation & Management
-- Collision-free unique ticket IDs
-- Batch creation by event, price tier and quantity
-- Print-ready PDF / high-resolution image export for professional printers
-- General admission **and** assigned seating support
+1. **Sale activation.** A ticket becomes valid only when an authorized shop sells it.
+2. **Signed QR codes.** Scanners hold only *public* keys, so a stolen scanner cannot make tickets.
+3. **Offline-first gates.** Each scanner decides on its own from a **signed manifest**. It never waits for Wi-Fi.
+4. **Tamper-proof scan log.** Every scan is hash-chained. Edits or deletions are detected.
+5. **Merge-and-alert sync.** Scanners exchange logs and all agree on the same list of duplicate entries.
+6. **One-click freeze.** If a shop loses a box, block the whole range at every gate in seconds.
+7. **Public check.** A second-hand buyer can check a ticket ID before paying: *valid*, *not sold yet*, *frozen* or *cancelled*.
+8. **Layered paper security.** Microtext, foil and UV ink make a fake obvious at a glance; the signature makes it certain.
 
-### 🔐 Security & Anti-Fraud
-- **Signed QR payloads**: codes cannot be forged or altered
-- **One-time use**: a ticket is marked used the moment it is scanned
-- **Offline validation fallback** using a short-lived signed cache for venues with weak connectivity
-- Optional print security marks (microtext, hologram area, UV-reactive ink)
-- Full audit log of every scan attempt (timestamp, device, result)
-
-### 🏪 Sales Channels & Shop Support
-- Shop accounts with locked, allocated ticket ranges
-- Real-time stock visibility per outlet
-- Sales recording via web form or point-of-sale QR scan
-- **Freeze or recall** an entire shop batch in seconds if stock is lost or stolen
-
-### 🚪 Entry Validation
-- Fast camera-based QR scanner for phones or dedicated devices
-- Clear ✅ / ❌ feedback showing tier and seat
-- Manual code entry when print quality is poor
-- Live dashboard: entries by gate, time and remaining capacity
-
-## 🏷️ Ticket Identification Format
-
-Every ticket gets a structured, human-readable ID **before printing**:
-
-```
-EVT25 · SH03 · A · 00482
-  │      │     │    └── Sequential number within the batch
-  │      │     └─────── Price tier / zone
-  │      └───────────── Shop code (authorized outlet)
-  └──────────────────── Event code
-```
-
-The human-readable code is printed on the ticket as a backup for scanning failures and to help staff resolve disputes. The **QR code never contains only this ID**. It always carries a signed token. See [`docs/TICKET_FORMAT.md`](docs/TICKET_FORMAT.md).
-
-## 🧩 System Components
-
-| Component | Path | Purpose |
-|---|---|---|
-| **Ticket Service (API)** | [`apps/api`](apps/api) | Ticket generation, signing, inventory, shop allocation, validation endpoints |
-| **Shop Portal** | [`apps/shop-portal`](apps/shop-portal) | Outlets confirm handovers, record sales and view their stock |
-| **Admin Dashboard** | [`apps/admin-dashboard`](apps/admin-dashboard) | Organizers manage events, batches, shops and watch live entry stats |
-| **Gate Scanner** | [`apps/scanner`](apps/scanner) | Mobile / web PWA for gate staff, with offline mode |
-| **Ticket Core** | [`packages/ticket-core`](packages/ticket-core) | Shared library: ID format, QR payload encoding, signature verification |
-| **Print Templates** | [`templates/print`](templates/print) | Print-ready ticket layouts |
-
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full design.
-
-## 🔄 How It Works
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Admin creates event<br/>& price tiers] --> B[Generate batch<br/>with signed QR]
-    B --> C[Allocate range<br/>to shop SH03]
-    C --> D[Print & package<br/>with packing slip]
-    D --> E[Shop confirms<br/>handover]
-    E --> F[Shop records sale]
-    F --> G{Gate scan}
-    G -->|Valid signature,<br/>unused, active range| H[✅ Entry granted<br/>ticket marked USED]
-    G -->|Forged / used /<br/>frozen range| I[❌ Rejected<br/>& logged]
+    A[Organizer creates event<br/>and tiers] --> B[Sign and print tickets]
+    B --> C[Allocate serial ranges<br/>to shops]
+    C --> D[Shop sells and scans<br/>→ ticket ACTIVATED]
+    D --> E[Signed manifest<br/>sent to scanners]
+    E --> F{Gate scan<br/>offline-capable}
+    F -->|signature ✔ activated ✔<br/>not used ✔ right gate ✔| G[✅ Admit and log]
+    F -->|fake, unsold, frozen,<br/>cancelled, used| H[❌ Refuse and tell staff why]
+    G --> I[Scanners sync logs<br/>→ duplicate alerts]
 ```
 
-### Shop Distribution Workflow
-1. **Create shop profiles**: register each outlet with a short shop code and contact details.
-2. **Allocate a numbered range**: e.g. `00100`–`00250`, locked to that shop.
-3. **Print & package by range**: with a packing slip listing the first and last codes.
-4. **Handover with confirmation**: the shop confirms count and range; the system records timestamp and receiving user.
-5. **Track sales & stock**: organizers see live remaining inventory per outlet.
+## Try it now
 
-## 🛠️ Proposed Tech Stack
+Requires **Node.js 22.18 or newer**.
 
-> The stack below is the initial proposal and may change during the pilot.
+```bash
+git clone https://github.com/CodexusTechnologies/QR-Ticket-System.git
+cd QR-Ticket-System
+npm install
+npm test               # 19 tests: signatures, tampering, gates, offline sync
+npm run demo           # a full gate night: fakes, copies, stolen stock, Wi-Fi loss
+npm run print:sample   # out/sample-tickets.html: printable A4 sheet with real QR codes
+```
 
-| Layer | Technology |
+Sample demo output:
+
+```
+  ✅ Genuine sold ticket               OK             Valid. Let them in.
+  ❌ Photocopy of the same ticket      ALREADY_USED   Already used. This ticket entered before. Do not admit.
+  ❌ Forged ticket (wrong key)         BAD_SIGNATURE  FAKE or altered ticket. Do not admit; call a supervisor.
+  ❌ Unsold ticket from shop shelf     NOT_ACTIVATED  Genuine ticket but it was never sold. Likely stolen stock.
+  ❌ Ticket from the stolen box        FROZEN         Ticket is from blocked stock (lost or stolen).
+  ❌ VIP ticket at the general gate    WRONG_GATE     Ticket is valid but not for this gate.
+  ⚠️  01KB-A-000002-V entered at NORTH (north-01) and again at SOUTH (south-01). Security alerted.
+```
+
+## What's on the ticket
+
+```
+┌─────────────────────────────────────────┬──────────────┐
+│ COLOMBO LIVE 2027                       │  ▓▓▓▓▓▓▓▓▓▓  │
+│ General Admission                       │  ▓▓ QR ▓▓▓▓  │  ← signed code (126 chars)
+│ Doors   14 March 2027 · 5:00 PM         │  ▓▓▓▓▓▓▓▓▓▓  │
+│ Re-entry Not allowed                    │ 01KB-A-000001-X  ← ID with typo check
+│ ·····microtext·····                     │  [  FOIL  ]  │
+└─────────────────────────────────────────┴──────────────┘
+```
+
+The ID `01KB-A-000001-X` means event `01KB`, tier `A`, serial `000001`, check character `X`. The shop is deliberately not part of the ID, so unsold stock can move between shops without reprinting. Full specification: [docs/TICKET_FORMAT.md](docs/TICKET_FORMAT.md).
+
+## Repository
+
+```
+QR-Ticket-System/
+├── packages/ticket-core/     ✅ Built: the engine (signing, inventory, gate validator, sync)
+│   ├── src/
+│   └── test/                 ✅ 19 automated tests
+├── examples/demo.ts          ✅ End-to-end gate-night walkthrough
+├── tools/print-sheet.ts      ✅ Print-ready ticket sheet generator
+└── docs/
+    ├── VISION.md             Why this design, with the research behind it
+    ├── ARCHITECTURE.md       Components, data flow, keys, sync
+    ├── TICKET_FORMAT.md      Exact QR and ID formats
+    ├── GATE_OPERATIONS.md    Gate-day runbook for staff and supervisors
+    └── ROADMAP.md            What's built and what's next
+```
+
+`ticket-core` contains all the security rules. The API, shop portal, admin dashboard and scanner app (see the [roadmap](docs/ROADMAP.md)) are thin layers on top of it.
+
+## Supports every kind of event
+
+| Event type | How |
 |---|---|
-| Backend API | Node.js · TypeScript · NestJS |
-| Database | PostgreSQL |
-| Cache / real-time | Redis · WebSockets |
-| Web apps | React · TypeScript · Vite |
-| Scanner | Progressive Web App (camera API, IndexedDB for offline cache) |
-| QR signing | Ed25519 signatures (public-key verification on scanners) |
-| PDF export | Server-side PDF rendering for print-ready batches |
-| Infra | Docker · GitHub Actions CI |
+| Concerts, general admission | One-time entry per ticket |
+| VIP areas, separate entrances | Tier rule limits which gates accept a tier |
+| Festivals, stadiums with re-entry | Re-entry tiers: scan out, scan back in; still one person inside at a time |
+| Several entrances, poor network | Offline scanners plus sync with conflict alerts |
+| Door-time limits | Entry refused before doors open or after entry closes |
+| Seated, multi-day, named tickets | Planned. See the [roadmap](docs/ROADMAP.md) |
 
-## 🚀 Getting Started
+## Security
 
-> ⚠️ The project is in its **pilot phase**. Setup instructions will be completed as each component lands.
+Read [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability privately. Short version: QR codes are signed, never plain numbers. Private keys never go on scanners. Every scan is logged in a tamper-evident chain.
 
-### Prerequisites
-- Node.js 20+
-- pnpm 9+
-- Docker & Docker Compose
-- PostgreSQL 16 and Redis 7 (or use Docker Compose)
+## Contributing
 
-### Installation
-```bash
-git clone https://github.com/codexus-technologies/qr-ticket-system.git
-cd qr-ticket-system
-cp .env.example .env          # fill in your local values
-pnpm install
-docker compose up -d          # Postgres + Redis
-pnpm dev
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Generating signing keys (local development only)
-```bash
-pnpm --filter api keys:generate
-```
-> 🔑 Never commit private keys. Production keys live in a secure vault and are rotated between major events. See [`SECURITY.md`](SECURITY.md).
+## License
 
-## 📁 Repository Structure
-
-```
-qr-ticket-system/
-├── apps/
-│   ├── api/                 # Ticket generation, inventory & validation service
-│   ├── shop-portal/         # Web portal for authorized outlets
-│   ├── admin-dashboard/     # Organizer dashboard & live entry stats
-│   └── scanner/             # Gate validation PWA (online + offline)
-├── packages/
-│   └── ticket-core/         # Shared ID format, QR encoding & verification
-├── templates/
-│   └── print/               # Print-ready ticket templates
-├── docs/                    # Architecture, ticket format, roadmap
-├── .github/                 # Issue/PR templates & CI workflows
-├── .env.example
-└── README.md
-```
-
-## 🗺️ Roadmap
-
-- [ ] **Phase 1: Foundation**: data model, ID format, signed QR payload spec
-- [ ] **Phase 2: Generation & Print**: batch generation, PDF export, print template
-- [ ] **Phase 3: Shop Distribution**: shop profiles, range allocation, handover & sales tracking
-- [ ] **Phase 4: Gate Validation**: scanner PWA, one-time-use enforcement, offline mode
-- [ ] **Phase 5: Pilot**: single-event pilot with a small batch, full sales → entry cycle
-- [ ] **Phase 6: Scale**: larger inventories, more outlets, live dashboard hardening
-
-Full details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
-
-## 🔒 Security
-
-Security is central to this project. Key principles:
-- QR codes always carry a **signature**, never just a sequential number
-- Signing keys are **rotated between major events** and kept offline or in a vault
-- **Every scan attempt is logged** for audit
-- Tickets are printed on stock that is hard to photocopy cleanly
-
-Found a vulnerability? **Please do not open a public issue.** Follow [`SECURITY.md`](SECURITY.md).
-
-## 🤝 Contributing
-
-Internal contributors, please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
-
-## 📄 License
-
-Copyright © 2026 **Codexus Technologies**. All rights reserved. See [`LICENSE`](LICENSE).
-
----
+[MIT](LICENSE) © 2026 Codexus Technologies
 
 <div align="center">
 
-Built by **[Codexus Technologies](https://github.com/codexus-technologies)**
-
-*Reliability at the gate. Accountability for every ticket.*
+**Reliability at the gate. Accountability for every ticket.**
 
 </div>
