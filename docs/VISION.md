@@ -18,13 +18,7 @@ Fraud agencies and consumer groups describe the same pattern again and again: sc
 
 **What we do:** each ticket admits once, and staff see when and where the original entered. Second-hand buyers can check a ticket's status before paying. The ticket itself warns: *"Do not post photos of this ticket."*
 
-### 2. Rotating barcodes stop copies on phones, but cannot work on paper
-
-Ticketmaster's SafeTix ties each ticket to a fan account and shows a barcode that refreshes every few seconds on the phone, so screenshots and printouts are refused. It works well, but it **requires a smartphone app**, and it is the reason platforms push people away from paper.
-
-**What we do:** we keep paper and use other layers instead. The signature stops forgery, sale activation stops stolen stock, and one-time entry with sync stops reuse.
-
-### 3. Railways solved signed paper tickets years ago
+### 2. Signed barcodes make paper tickets verifiable
 
 International rail ticketing (UIC IRS 90918-9 and the EU's TAP technical documents) classifies ticket security in three layers:
 
@@ -36,17 +30,17 @@ Their barcodes carry a header (format, issuer, version), the ticket data and an 
 
 **What we do:** all three layers. Our QR code follows the same header, data, signature design, using modern Ed25519 signatures. Scanners hold public keys and verify offline.
 
-### 4. Offline gates are where duplicates sneak in
+### 3. Offline gates are where duplicates sneak in
 
-Ticketing vendors (Ticket Fairy, FooEvents, TryBooking and others) agree on the main risk: two offline gates can each admit the same ticket before they sync. Their advice is to sync before doors open, split attendees across gates, and keep devices in contact.
+At events with several entrances, the main risk is that two offline gates each admit the same ticket before they sync.
 
-**What we do:** design for it instead of hoping it won't happen.
+**What we do:** the system is designed for this from the start.
 - Scanners download a **signed manifest** before doors open, and can receive updates from any source because the signature proves the update is genuine.
 - Every scan goes into a **hash-chained log**.
 - When scanners reconnect, to the server or **directly to each other on local Wi-Fi**, they merge logs. Every device ends with the same state and the **same list of conflicts**, naming the ticket, both gates and both times.
 - Tier rules can lock a tier to specific gates, which removes the cross-gate risk for that tier.
 
-### 5. Physical security still matters
+### 4. Physical security still matters
 
 Thermal and offset ticket printers offer UV ink, microtext, foil and thermochromic marks. These do not replace a signature, but they let staff spot an obvious fake in a queue before scanning, and they make photocopies look wrong.
 
@@ -75,11 +69,8 @@ If a genuine, **sold** ticket is photocopied, the first person to reach the gate
 ## Sources
 
 - Action Fraud: [Ticket fraudsters operating using social media](https://www.actionfraud.police.uk/news/ticket-fraudsters-operating-using-social-media)
-- WeLiveSecurity (ESET): [5 common Ticketmaster scams](https://www.welivesecurity.com/en/scams/5-common-ticketmaster-scams-fraudsters-steal-show/)
+- WeLiveSecurity (ESET): [Common ticket scams](https://www.welivesecurity.com/en/scams/5-common-ticketmaster-scams-fraudsters-steal-show/)
 - McAfee: [Protect yourself from concert and festival ticket scams](https://www.mcafee.com/blogs/internet-security/how-to-protect-yourself-from-concert-and-festival-ticket-scams/)
-- Ticketmaster: [SafeTix](https://business.ticketmaster.com/safetix/)
 - UIC: [Flexible Content Barcode (FCB)](https://css1.uic.org/passenger/passenger-services-group/article/fcb-flexible-content-barcode) and [IRS 90918-9 Digital Security Elements](https://shop.uic.org/en/14274-digital-security-elements-for-rail-passenger-ticketing-9793.html)
 - UIC Ticketing Group: [SiP / SiD / SiS classification](https://uic.org/events/IMG/pdf/david_sarfatti-uic_ticketing_group.pdf)
-- FooEvents: [Check-in for multi-gate events with unreliable connectivity](https://help.fooevents.com/docs/topics/use-cases/check-in-setup-for-multi-gate-events-with-unreliable-connectivity/)
-- Ticket Fairy: [Offline ticket scanning for remote festivals](https://www.ticketfairy.com/blog/offline-ticket-scanning-pos-for-remote-festivals-keeping-gates-and-bars-running-without-internet)
 - ThunderTix: [Thermal ticket stock security options](https://www.thundertix.com/white-papers/options-in-thermal-ticket-stock/)

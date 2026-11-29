@@ -28,9 +28,9 @@ Many people still want a **real paper ticket**. They buy it at a shop, hold it, 
 
 The buyer needs no app, no account and no phone. They hold a ticket.
 
-## What makes it different
+## Key features
 
-Big platforms such as Ticketmaster's SafeTix fight copying with barcodes that **refresh every few seconds on a phone screen**. That cannot work on paper. This system is built **for paper first**, and it borrows ideas from the railway industry, which has secured printed tickets for decades. See [docs/VISION.md](docs/VISION.md) for the research.
+Built **for paper first**, on the same signed-barcode approach the railway industry has used for decades to secure printed tickets. See [docs/VISION.md](docs/VISION.md) for the design principles.
 
 1. **Sale activation.** A ticket becomes valid only when an authorized shop sells it.
 2. **Signed QR codes.** Scanners hold only *public* keys, so a stolen scanner cannot make tickets.
